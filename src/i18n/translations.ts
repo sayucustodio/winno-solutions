@@ -72,31 +72,48 @@ const es = {
     ],
   },
   product: {
-    eyebrow: 'NUESTRO PRODUCTO',
-    name: 'Winno Templates',
-    title: 'Tu negocio, listo para crecer online.',
-    text: 'Tiendas online personalizadas para marcas que quieren vender y gestionar mejor.',
-    tabsLabel: 'Características de Winno Templates',
-    cta: 'Solicitar demo',
-    features: [
-      {
-        label: 'Diseño personalizado',
-        alt: 'Tienda online con diseño personalizado: logo, paleta de colores y catálogo',
-      },
-      {
-        label: 'Gestión de productos y pedidos',
-        alt: 'Panel de gestión de productos y pedidos con sus estados',
-      },
-      {
-        label: 'Control de inventario',
-        alt: 'Control de inventario con niveles de stock por producto',
-      },
-      {
-        label: 'Integración con WhatsApp',
-        alt: 'Tienda conectada a WhatsApp para atender a los clientes',
-      },
-    ],
-  },
+  eyebrow: 'NUESTRO PRODUCTO',
+  name: 'Winno Templates',
+  title: 'Tu negocio. Tu marca. Tu propia tienda digital.',
+  text: 'Lleva tu negocio al mundo digital con una tienda online moderna, personalizable y diseñada con independencia y sin mensualidades',
+  imageAlt:
+    'Winno Templates: tienda online en computadora y celular, panel de pedidos e inventario, y selector de colores y fuentes',
+  tabsLabel: 'Características de Winno Templates',
+  closing: 'Haz crecer tu negocio a tu manera.',
+  cta: 'Solicita una demo',
+  features: [
+    {
+      label: 'Independencia digital',
+      text: 'Tu propio proyecto y recursos tecnológicos.',
+      alt: 'Llave que representa la independencia digital del negocio',
+    },
+    {
+      label: 'Sin mensualidades obligatorias',
+      text: 'Una inversión de implementación, no una suscripción',
+      alt: 'Calendario tachado que representa la ausencia de mensualidades',
+    },
+    {
+      label: '100% personalizable',
+      text: 'Colores, fuentes, imágenes y secciones según tu marca.',
+      alt: 'Paleta de colores para personalizar la tienda',
+    },
+    {
+      label: 'Diseño moderno y adaptable',
+      text: 'Una experiencia optimizada para celulares y computadoras.',
+      alt: 'Tienda que se adapta a computadora y celular',
+    },
+    {
+      label: 'Herramientas a tu elección',
+      text: 'Posibilidad de utilizar servicios gratuitos o de pago.',
+      alt: 'Sello de verificación que representa elegir tus propias herramientas',
+    },
+    {
+      label: 'Gestión de tu tienda',
+      text: 'Administra productos, categorías, precios y pedidos.',
+      alt: 'Panel de gestión de productos, categorías, precios y pedidos',
+    },
+  ],
+},
   process: {
     eyebrow: 'CÓMO TRABAJAMOS',
     title: 'De los desafíos a las soluciones.',
@@ -184,9 +201,9 @@ const es = {
     madeIn: 'PE',
   },
   chat: {
-    title: 'Asistente WINNITO',
+    title: 'Asistente Winnito',
     status: 'En línea',
-    hint: '¿Tienes dudas? Escríbeme',
+    hint: 'Pregúntame',
     launcher: 'Abrir chat con el asistente',
     close: 'Cerrar chat',
     reset: 'Reiniciar conversación',
@@ -199,7 +216,7 @@ const es = {
     error: 'El asistente no está disponible en este momento. Inténtalo de nuevo más tarde.',
     retry: 'Reintentar',
     toContact: 'O escríbenos directamente',
-    disclaimer: 'Asistente con IA: la información es referencial y puede contener errores. Verifícala antes de tomar decisiones.',
+    disclaimer: 'Asistente con IA: la información es referencial y puede contener errores.',
   },
 };
 
@@ -268,31 +285,48 @@ const en: Dictionary = {
     ],
   },
   product: {
-    eyebrow: 'OUR PRODUCT',
-    name: 'Winno Templates',
-    title: 'Your business, ready to grow online.',
-    text: 'Custom online stores for brands that want to sell and manage better.',
-    tabsLabel: 'Winno Templates features',
-    cta: 'Request demo',
-    features: [
-      {
-        label: 'Custom design',
-        alt: 'Online store with custom design: logo, color palette and catalog',
-      },
-      {
-        label: 'Product and order management',
-        alt: 'Product and order management dashboard with order statuses',
-      },
-      {
-        label: 'Inventory control',
-        alt: 'Inventory control with stock levels per product',
-      },
-      {
-        label: 'WhatsApp integration',
-        alt: 'Online store connected to WhatsApp to assist customers',
-      },
-    ],
-  },
+  eyebrow: 'OUR PRODUCT',
+  name: 'Winno Templates',
+  title: 'Your business. Your brand. Your own digital store.',
+  text: 'Take your business into the digital world with a modern, customizable online store with no mandatory monthly fees',
+  imageAlt:
+    'Winno Templates: online store on desktop and phone, orders and inventory dashboard, and a color and font picker',
+  tabsLabel: 'Winno Templates features',
+  closing: 'Grow your business your way.',
+  cta: 'Request a Demo',
+  features: [
+    {
+      label: 'Digital independence',
+      text: 'Your own project and technology resources.',
+      alt: 'Key representing the digital independence of the business',
+    },
+    {
+      label: 'No mandatory monthly fees',
+      text: 'An implementation investment, not a subscription',
+      alt: 'Crossed-out calendar representing no monthly fees',
+    },
+    {
+      label: '100% customizable',
+      text: 'Colors, fonts, images and sections to match your brand.',
+      alt: 'Color palette for customizing the store',
+    },
+    {
+      label: 'Modern, adaptable design',
+      text: 'An experience optimized for phones and computers.',
+      alt: 'Store that adapts to desktop and phone',
+    },
+    {
+      label: 'Tools of your choice',
+      text: 'Use free or paid services, as you prefer.',
+      alt: 'Verification badge representing choosing your own tools',
+    },
+    {
+      label: 'Store management',
+      text: 'Manage products, categories, prices and orders.',
+      alt: 'Dashboard to manage products, categories, prices and orders',
+    },
+  ],
+},
   process: {
     eyebrow: 'HOW WE WORK',
     title: 'From challenges to solutions.',
@@ -380,9 +414,9 @@ const en: Dictionary = {
     madeIn: 'PE',
   },
   chat: {
-    title: 'WINNITO Assistant',
+    title: 'Winnito Assistant',
     status: 'Online',
-    hint: 'Questions? Ask me',
+    hint: 'Ask me',
     launcher: 'Open chat with the assistant',
     close: 'Close chat',
     reset: 'Reset conversation',
@@ -395,7 +429,7 @@ const en: Dictionary = {
     error: 'The assistant is not available right now. Please try again later.',
     retry: 'Retry',
     toContact: 'Or contact us directly',
-    disclaimer: 'AI assistant: information is for reference only and may contain errors. Please verify it before making decisions.',
+    disclaimer: 'AI assistant: information is for reference only and may contain errors.',
   },
 };
 

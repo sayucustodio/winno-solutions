@@ -6,10 +6,12 @@ import { MARK_PATH, DOT_PATH, MARK_VIEWBOX } from '@/lib/winnoMark';
 // false = solo en la primera carga de cada sesión (al cerrar la pestaña vuelve a salir)
 const SHOW_EVERY_TIME = true;
 const SESSION_KEY = 'winno-loaded';
-const MIN_MS = 1800; // tiempo mínimo para que la animación se aprecie
-const MAX_MS = 6000; // tope de seguridad: nunca bloquea la página más de esto
-const HOLD_MS = 450; // pausa al llegar a 100 (la bolita "late")
-const EXIT_MS = 900; // duración de la salida
+const MIN_MS = 1000; // tiempo mínimo para que la animación se aprecie (antes 1800)
+const MAX_MS = 4000; // tope de seguridad: nunca bloquea la página más de esto (antes 6000)
+const HOLD_MS = 250; // pausa al llegar a 100 (la bolita "late")
+const FADE_MS = 220; // el logo y el contador se desvanecen antes de abrir
+const EXIT_MS = 800; // duración de la apertura de las puertas
+const EASE_OPEN = 'cubic-bezier(0.76, 0, 0.24, 1)';
 
 const VIEWBOX = MARK_VIEWBOX;
 const TOP = 78; // borde superior del isotipo (incluye la bolita)
@@ -28,10 +30,10 @@ const shouldSkip = () => {
 
 /** Un dígito del contador: columna 0-9 que rueda como un odómetro. */
 const Digit = ({ setRef }: { setRef: (el: HTMLSpanElement | null) => void }) => (
-  <span className="block h-[1em] overflow-hidden">
+  <span className="block h-[1em] overflow-hidden transition-opacity duration-200">
     <span
       ref={setRef}
-      className="block transition-transform duration-300 ease-out motion-reduce:transition-none"
+      className="block transition-transform duration-150 ease-out motion-reduce:transition-none"
       style={{ transform: 'translateY(0%)' }}
     >
       {Array.from({ length: 10 }, (_, n) => (
@@ -44,11 +46,10 @@ const Digit = ({ setRef }: { setRef: (el: HTMLSpanElement | null) => void }) => 
 );
 
 /**
- * Pantalla de carga: la "W" de WINNO se llena desde abajo como un depósito,
- * con una línea de escaneo cian en el borde del nivel, y un contador de
- * odómetro a gran tamaño. La bolita cian es lo último en encenderse; al
- * llegar a 100 late, y la pantalla se cierra como un iris hacia ella,
- * revelando la página.
+ * Pantalla de carga: la "W" de WINNO se llena desde abajo como un depósito
+ * (con una línea de escaneo cian) y el contador va centrado a su lado.
+ * Al llegar a 100 la bolita late, el logo se desvanece y la pantalla se
+ * abre en dos puertas que se deslizan hacia los lados, revelando la página.
  */
 const Loader = () => {
   const { t } = useLang();
@@ -56,14 +57,9 @@ const Loader = () => {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'leaving' | 'done'>(
     skip ? 'done' : 'loading'
   );
-  const [radius] = useState(() =>
-    typeof window === 'undefined' ? 2000 : Math.ceil(Math.hypot(window.innerWidth, window.innerHeight))
-  );
-  const [origin, setOrigin] = useState<{ x: number; y: number } | null>(null);
 
   const clipRectRef = useRef<SVGRectElement>(null);
   const scanRef = useRef<SVGRectElement>(null);
-  const dotRef = useRef<SVGPathElement>(null);
   const digitRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   // Mientras carga: pausa la entrada del Hero y bloquea el scroll
@@ -111,7 +107,11 @@ const Loader = () => {
         const digits = [Math.floor(n / 100), Math.floor(n / 10) % 10, n % 10];
         digits.forEach((d, i) => {
           const col = digitRefs.current[i];
-          if (col) col.style.transform = `translateY(-${d * 10}%)`;
+          if (!col) return;
+          col.style.transform = `translateY(-${d * 10}%)`;
+          // Los ceros a la izquierda ("007") se atenúan
+          const leadingZero = i < 2 && digits.slice(0, i + 1).every((v) => v === 0);
+          if (col.parentElement) col.parentElement.style.opacity = leadingZero ? '0.25' : '1';
         });
       }
     };
@@ -120,8 +120,8 @@ const Loader = () => {
       const elapsed = now - start;
       const canFinish = (ready && elapsed >= MIN_MS) || elapsed >= MAX_MS;
       const target = canFinish ? 100 : Math.min(92, (elapsed / MIN_MS) * 92);
-      p += (target - p) * 0.1;
-      if (canFinish && p > 99.5) p = 100;
+      p += (target - p) * 0.18; // más ágil que antes (0.1)
+      if (canFinish && p > 99.3) p = 100;
       paint(p);
       if (p >= 100) {
         setPhase('ready');
@@ -134,18 +134,10 @@ const Loader = () => {
     return () => cancelAnimationFrame(raf);
   }, [skip]);
 
-  // Al llegar a 100: la bolita late y luego el iris se cierra hacia ella
+  // Al llegar a 100: la bolita late y luego se abren las puertas
   useEffect(() => {
     if (phase !== 'ready') return;
-    const id = window.setTimeout(() => {
-      const r = dotRef.current?.getBoundingClientRect();
-      setOrigin(
-        r
-          ? { x: r.left + r.width / 2, y: r.top + r.height / 2 }
-          : { x: window.innerWidth / 2, y: window.innerHeight / 2 }
-      );
-      setPhase('leaving');
-    }, HOLD_MS);
+    const id = window.setTimeout(() => setPhase('leaving'), HOLD_MS);
     return () => window.clearTimeout(id);
   }, [phase]);
 
@@ -158,48 +150,75 @@ const Loader = () => {
     } catch {
       /* ignorar */
     }
-    const id = window.setTimeout(() => setPhase('done'), EXIT_MS);
+    const id = window.setTimeout(() => setPhase('done'), FADE_MS + EXIT_MS);
     return () => window.clearTimeout(id);
   }, [phase]);
 
   if (phase === 'done') return null;
 
-  const leaving = phase === 'leaving' && origin;
+  const leaving = phase === 'leaving';
+
+  const doorStyle = (dir: -1 | 1) => ({
+    transform: leaving ? `translateX(${dir * 100}%)` : 'translateX(0)',
+    transition: `transform ${EXIT_MS}ms ${EASE_OPEN} ${FADE_MS * 0.6}ms`,
+  });
 
   return (
     <div
       role="status"
       aria-live="polite"
       aria-label={t.loader.label}
-      className="fixed inset-0 z-[100] overflow-hidden bg-[#0B1020] text-white transition-[clip-path] ease-[cubic-bezier(0.7,0,0.2,1)]"
-      style={{
-        clipPath: leaving
-          ? `circle(0px at ${origin.x}px ${origin.y}px)`
-          : `circle(${radius}px at 50% 50%)`,
-        transitionDuration: `${EXIT_MS}ms`,
-      }}
+      className={`fixed inset-0 z-[100] overflow-hidden text-white ${
+        leaving ? 'pointer-events-none' : ''
+      }`}
     >
       <style>{`
         @keyframes winno-dot-pop {
           0% { transform: scale(1); }
-          45% { transform: scale(1.5); }
+          45% { transform: scale(1.6); }
           100% { transform: scale(1); }
         }
-        .winno-dot-pop { animation: winno-dot-pop .45s cubic-bezier(.3,.7,.3,1) both; }
+        .winno-dot-pop { animation: winno-dot-pop .4s cubic-bezier(.3,.7,.3,1) both; }
       `}</style>
 
-      {/* Etiqueta superior */}
-      <p className="absolute left-6 top-8 flex items-center gap-3 font-sans text-xs font-semibold tracking-[0.18em] text-[#00E1F7] sm:left-10 lg:left-12">
+      {/* Puertas: dos mitades que se separan hacia los lados */}
+      <div
+        aria-hidden
+        style={doorStyle(-1)}
+        className={`absolute inset-y-0 left-0 w-1/2 border-r-2 bg-[#0B1020] ${
+          leaving ? 'border-[#00E1F7]' : 'border-transparent'
+        }`}
+      />
+      <div
+        aria-hidden
+        style={doorStyle(1)}
+        className={`absolute inset-y-0 right-0 w-1/2 border-l-2 bg-[#0B1020] ${
+          leaving ? 'border-[#00E1F7]' : 'border-transparent'
+        }`}
+      />
+
+      {/* Etiqueta superior (se va con el logo) */}
+      <p
+        style={{ opacity: leaving ? 0 : 1, transition: `opacity ${FADE_MS}ms ease-out` }}
+        className="absolute left-6 top-8 z-10 flex items-center gap-3 font-sans text-xs font-semibold tracking-[0.18em] text-[#00E1F7] sm:left-10 lg:left-12"
+      >
         <span aria-hidden className="block h-px w-8 bg-[#00E1F7]" />
         {t.loader.label}
       </p>
 
-      {/* Isotipo W que se llena desde abajo */}
-      <div className="flex h-full items-center justify-center px-6 pb-16 sm:pb-0">
+      {/* Logo + contador, centrados como un solo grupo */}
+      <div
+        style={{
+          opacity: leaving ? 0 : 1,
+          transform: leaving ? 'scale(0.94)' : 'scale(1)',
+          transition: `opacity ${FADE_MS}ms ease-out, transform ${FADE_MS}ms ease-out`,
+        }}
+        className="relative z-10 flex h-full items-center justify-center gap-5 px-6 sm:gap-10"
+      >
         <svg
           viewBox={VIEWBOX}
           aria-hidden
-          className="h-auto w-[min(58vw,300px)] overflow-visible"
+          className="h-auto w-[min(32vw,190px)] shrink-0 overflow-visible"
         >
           <defs>
             <clipPath id="winno-loader-clip">
@@ -215,7 +234,6 @@ const Loader = () => {
           <g clipPath="url(#winno-loader-clip)">
             <path d={MARK_PATH} fill="#FFFFFF" fillRule="evenodd" />
             <path
-              ref={dotRef}
               d={DOT_PATH}
               fill="#00E1F7"
               fillRule="evenodd"
@@ -235,24 +253,24 @@ const Loader = () => {
             style={{ opacity: 0 }}
           />
         </svg>
-      </div>
 
-      {/* Contador tipo odómetro */}
-      <div
-        aria-hidden
-        className="absolute bottom-6 right-6 flex items-start font-display text-7xl font-extrabold leading-none tracking-tighter tabular-nums sm:bottom-8 sm:right-10 sm:text-9xl lg:right-12 lg:text-[11rem]"
-      >
-        {[0, 1, 2].map((i) => (
-          <Digit
-            key={i}
-            setRef={(el) => {
-              digitRefs.current[i] = el;
-            }}
-          />
-        ))}
-        <span className="ml-1 mt-1 font-sans text-base font-semibold tracking-normal text-[#00E1F7] sm:ml-2 sm:mt-3 sm:text-2xl">
-          %
-        </span>
+        {/* Contador tipo odómetro, alineado al centro del icono */}
+        <div
+          aria-hidden
+          className="flex items-center font-display text-6xl font-extrabold leading-none tracking-tighter tabular-nums sm:text-8xl lg:text-9xl"
+        >
+          {[0, 1, 2].map((i) => (
+            <Digit
+              key={i}
+              setRef={(el) => {
+                digitRefs.current[i] = el;
+              }}
+            />
+          ))}
+          <span className="ml-1 font-sans text-base font-semibold tracking-normal text-[#00E1F7] sm:ml-2 sm:text-2xl">
+            %
+          </span>
+        </div>
       </div>
     </div>
   );

@@ -1,16 +1,16 @@
-export type LeadPayload = {
+export interface LeadPayload {
   firstName: string;
   lastName: string;
   phone: string;
   email: string;
   company: string;
-  service: string; // software | digital | automation | innovation | templates | other
+  service: string;
   message: string;
   lang: 'es' | 'en';
   source: string;
   page: string;
-  submittedAt: string; // ISO 8601
-};
+  submittedAt: string;
+}
 
 /**
  * Dónde se guardan los leads: define VITE_LEADS_ENDPOINT en tu archivo .env
@@ -22,19 +22,28 @@ const ENDPOINT = import.meta.env.VITE_LEADS_ENDPOINT as string | undefined;
 export async function submitLead(lead: LeadPayload): Promise<void> {
   if (!ENDPOINT) {
     if (import.meta.env.DEV) {
-      // En desarrollo, sin endpoint: simula el envío para poder probar el formulario
-      console.info('[leads] Modo desarrollo: no se envió a ningún servidor.', lead);
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      console.info('[leads] Modo desarrollo:', lead);
       return;
     }
-    // En producción un lead nunca debe perderse en silencio
+
     throw new Error('VITE_LEADS_ENDPOINT no está configurado');
   }
 
-  const res = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(lead),
-  });
-  if (!res.ok) throw new Error(`No se pudo guardar el lead (HTTP ${res.status})`);
+  let res: Response;
+
+  try {
+    res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(lead),
+    });
+  } catch {
+    throw new Error('No se pudo conectar con el servicio de registro.');
+  }
+
+  if (!res.ok) {
+    throw new Error(`No se pudo guardar el lead (HTTP ${res.status})`);
+  }
 }
